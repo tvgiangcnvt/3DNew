@@ -1,0 +1,17 @@
+# anh chup cua kenh khac va anh mau: chi giu tren may, khong dua len mang
+/style/
+/popular/
+mau_tigi.webp
+# tao lai duoc bang script
+/phim/*/khung/
+/phim/*/nhap/
+/phim/*/ban_*/
+/phim/*/*.blend
+/thu_vien/tigi_trong_phong.blend
+/phim/*/*.wav
+!/phim/*/giong.wav
+/test_render/
+tigi_noi_xem_truoc.mp4
+*.blend1
+__pycache__/
+*.pyc
