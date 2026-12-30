@@ -11,7 +11,7 @@ mau_tigi.webp
 /phim/*/*.wav
 !/phim/*/giong.wav
 /test_render/
-tigi_noi_xem_truoc.mp4
+*_xem_truoc.mp4
 *.blend1
 __pycache__/
 *.pyc

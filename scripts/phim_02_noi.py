@@ -29,7 +29,7 @@ for f in range(1, N + 1):
     for b in arm.pose.bones:
         q = Q[b.name].copy()
         if b.name in ('bap_tay.R', 'cang_tay.R', 'ban_tay.R') and vay > 0:
-            tre = {'bap_tay.R': 0, 'cang_tay.R': 1, 'ban_tay.R': 2.5}[b.name]; s_ = math.sin(2 * math.pi * (f - tre - 13) / 11.5) * .5 + .5
+            tre = {'bap_tay.R': 0, 'cang_tay.R': .7, 'ban_tay.R': 1.3}[b.name]; s_ = math.sin(2 * math.pi * (f - tre - 13) / 11.5) * .5 + .5
             q = tron(q, tron(P['vay_a'][b.name], P['vay_b'][b.name], s_), vay)
         if b.name == 'dau': q = q @ Quaternion((1, 0, 0), .10 * manh[f - 1]) @ Quaternion((0, 0, 1), .025 * math.sin(f / 8))
         if b.name == 'than': q = q @ Quaternion((1, 0, 0), .03 * manh[f - 1])
@@ -47,6 +47,12 @@ elif arg[0] == 'do':                             # do do giat: goc lon nhat ban 
         for f in range(1, N + 1): S.frame_set(f); p.append((arm.matrix_world @ arm.pose.bones['ngon2b.' + k].tail).copy())
         v = [(p[i + 1] - p[i]).length for i in range(N - 1)]; a = [(p[i + 1] - 2 * p[i] + p[i - 1]).length for i in range(1, N - 1)]
         print('DO', k, 'quang duong lon nhat/khung %.3f (khung %d), thay doi toc do lon nhat %.3f (khung %d)' % (max(v), v.index(max(v)) + 1, max(a), a.index(max(a)) + 2))
+        g = []
+        for f in range(1, N + 1):
+            S.frame_set(f); b = arm.pose.bones; t = lambda n: (b[n + '.' + k].matrix.to_3x3() @ Vector((0, 1, 0))).normalized()
+            g.append([math.degrees(t('ban_tay').angle(t(n))) for n in ('ngon1b', 'ngon2b', 'ngon3b')])
+        g = np.array(g); d = np.diff(g, axis=0)
+        print('NGON', k, 'luc vay (21-33) goc ngon dao dong %.1f do; ca canh: doi goc lon nhat %.1f do/khung, tong quang lac %.0f do' % (np.ptp(g[20:33], axis=0).max(), np.abs(d).max(), np.abs(d).sum(0).max()))
 elif arg[0] == 'mieng':                          # soi mieng co lon
     S.cycles.samples = 6; r = S.render; r.use_border = r.use_crop_to_border = True; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = .33, .69, .32, .90
     for f in map(int, arg[1].split(',')): S.frame_set(f); r.filepath = f'{OUT}/nhap/mieng/{f:04d}.png'; bpy.ops.render.render(write_still=True)

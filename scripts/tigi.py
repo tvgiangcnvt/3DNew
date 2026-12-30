@@ -175,6 +175,8 @@ NGON = {'tha': dict(cai=(8, 14, 0), ngon1=(12, 18, 4), ngon2=(18, 24, 0), ngon3=
         'xoe': dict(cai=(-6, -4, 12), ngon1=(-4, 2, 7), ngon2=(-6, 2, 0), ngon3=(-3, 5, -9)),       # hao hung, giat minh
         'vay': dict(cai=(0, 6, 8), ngon1=(1, 6, 2), ngon2=(4, 9, 0), ngon3=(8, 12, -3)),
         'khum': dict(cai=(8, 12, 4), ngon1=(10, 18, 4), ngon2=(13, 20, 0), ngon3=(17, 24, -4)),   # khum tay ben mieng, ben tai
+        'sap': dict(cai=(-4, 4, 16), ngon1=(6, 14, 3), ngon2=(6, 16, 0), ngon3=(8, 18, -4)),         # mo tay, sap nam
+        'cam': dict(cai=(34, 50, -8), ngon1=(50, 66, 0), ngon2=(50, 66, 0), ngon3=(50, 66, 0)),     # nam quanh thanh tron
         'chi': dict(cai=(38, 40, -8), ngon1=(-2, 2, 0), ngon2=(78, 92, 0), ngon3=(82, 92, 0)),
         'nam': dict(cai=(18, 24, -4), ngon1=(58, 72, 0), ngon2=(60, 74, 0), ngon3=(62, 74, 0))}
 def gap_ngon(arm, k, n, a, b, x):
@@ -184,6 +186,16 @@ def gap_ngon(arm, k, n, a, b, x):
         pb = arm.pose.bones[ten + '.' + k]; M = pb.bone.matrix_local.to_3x3().normalized(); e = M @ Vector((0, 1, 0))
         q = Matrix.Rotation(math.radians(g), 3, e.cross(long_).normalized()) @ Matrix.Rotation(math.radians(xo), 3, d.cross(Vector((0, -1, 0))).normalized())
         pb.rotation_quaternion = (M.transposed() @ q @ M).to_quaternion()
+def dat_ban_tay(arm, k, ngon, cai):
+    """Dat huong ban tay truc tiep: ngon = huong cac ngon chi toi, cai = huong phia ngon cai (he truc nhan vat)."""
+    bpy.context.view_layer.update(); sd = 1 if k == 'L' else -1; d = Vector((sd * .20, 0, -1)).normalized(); y = Vector((0, -1, 0))
+    n = Vector(ngon).normalized(); c = Vector(cai); c = (c - n * c.dot(n)).normalized()
+    A = Matrix((d, y, d.cross(y))).transposed(); B = Matrix((n, c, n.cross(c))).transposed(); pb = arm.pose.bones['ban_tay.' + k]
+    M = (B @ A.transposed() @ pb.bone.matrix_local.to_3x3()).to_4x4(); M.translation = pb.head; pb.matrix = M; bpy.context.view_layer.update()
+def diem_cam(k, r):
+    """Cho nam mot thanh tron ban kinh r, o tu the nghi: (tam, huong ve phia ngon cai)."""
+    sd = 1 if k == 'L' else -1; w, d = JO['co_tay' + k], JO['tay_d' + k]; long_ = d.cross(Vector((0, 1, 0))); long_ = long_ if long_.x * sd < 0 else -long_
+    return w + d * .116 + long_ * (.040 + r), Vector((0, -1, 0))
 def dat_ngon(arm, k, ten):
     for n, v in NGON[ten].items(): gap_ngon(arm, k, n, *v)
 
@@ -310,6 +322,7 @@ def set_pose(arm, name):
         f = (lambda v: v) if k in P else (lambda v: (v[0] * sd, v[1], v[2]))
         aim(arm, 'bap_tay.' + k, f(a)); aim(arm, 'cang_tay.' + k, f(b))
         if tw: aim(arm, 'ban_tay.' + k, f(b), tw * (sd if k not in P else 1))
+        if k + '_tay' in P: dat_ban_tay(arm, k, *P[k + '_tay'])
         dat_ngon(arm, k, P.get(k + '_ngon', P.get('ngon', 'tha')))
     if P.get('chan') is True:
         aim(arm, 'dui.L', (.16, -.10, -1)); aim(arm, 'cang_chan.L', (.10, .10, -1)); aim(arm, 'ban_chan.L', (.35, -1, -.35)); aim(arm, 'ban_chan.R', (-.18, -1, -.35))

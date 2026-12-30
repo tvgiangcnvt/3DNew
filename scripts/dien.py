@@ -69,7 +69,7 @@ def quay(S, out, vung, khungs, ten='Tigi', W=1600, H=900):
 
 # ---------------- chuyen dong mem: moi xuong la mot lo xo duoi theo tu the dich ----------------
 # (toc do, do ham): vai nhanh hon cang tay, cang tay nhanh hon ban tay, ngon tay cuoi cung
-LO_XO = {'hong': (.42, .9), 'than': (.40, .8), 'dau': (.40, .78), 'bap_tay': (.40, .82), 'cang_tay': (.36, .74), 'ban_tay': (.36, .70), 'cai': (.44, .66), 'ngon1': (.46, .66), 'ngon2': (.42, .66), 'ngon3': (.38, .66)}
+LO_XO = {'hong': (.42, .9), 'than': (.40, .8), 'dau': (.40, .78), 'bap_tay': (.40, .82), 'cang_tay': (.37, .84), 'ban_tay': (.40, .95), 'cai': (.44, 1.), 'ngon1': (.45, 1.), 'ngon2': (.43, 1.), 'ngon3': (.41, 1.)}   # ngon tay: do ham 1 = khong rung
 class LoXo:
     """Khoi dong cham, vuot da nhe, roi moi dung; doi dich giua chung cung khong giat."""
     def __init__(s, P, dau): s.q = {k: v.copy() for k, v in P[dau].items()}; s.w = {k: Vector() for k in s.q}
@@ -90,7 +90,7 @@ def dich_tu_the(P, TL, f):
     i = max(i for i, t in enumerate(TL) if t[0] <= f); b = P[TL[i][1]]
     if i == 0: return b
     a, e = P[TL[i - 1][1]], ss((f - TL[i][0] + 1) / 7); return {k: tron(a[k], b[k], e) for k in b}
-def ngon_tre(arm, F, dat, luc=1.):
+def ngon_tre(arm, F, dat, luc=.22):
     """Goi sau khi da dat keyframe cho tay: do toc do ban tay roi be co tay, ngon tay nguoc chieu chuyen dong."""
     S = bpy.context.scene; V = {}
     for f in F:
@@ -101,11 +101,11 @@ def ngon_tre(arm, F, dat, luc=1.):
     for k in 'LR':
         sd = 1 if k == 'L' else -1; B = arm.data.bones['ban_tay.' + k].matrix_local.to_3x3().normalized().transposed()
         d = Vector((sd * .20, 0, -1)).normalized(); long_ = d.cross(Vector((0, 1, 0))); long_ = long_ if long_.x * sd < 0 else -long_; ngang = Vector((0, -1, 0))
-        a = b = 0.; xa = xb = 0.
+        a = b = 0.
         for i, f in enumerate(F):
             v = (V[F[min(i + 1, len(F) - 1)], k][0] - V[F[max(i - 1, 0)], k][0]) / 2; l = V[f, k][1].transposed() @ v      # van toc trong he ban tay
-            ta, tb = max(-32, min(32, -l.dot(B @ long_) * 520 * luc)), max(-13, min(13, -l.dot(B @ ngang) * 190 * luc))
-            xa += .30 * (ta - a) - .22 * xa; a += xa; xb += .30 * (tb - b) - .22 * xb; b += xb                             # tre va rung nhe roi tat
+            ta, tb = max(-7, min(7, -l.dot(B @ long_) * 520 * luc)), max(-2, min(2, -l.dot(B @ ngang) * 190 * luc))
+            a += .40 * (ta - a); b += .40 * (tb - b)          # tre nhe, khong rung: tay nguoi that gan nhu giu nguyen dang ngon
             for n in ('cai', 'ngon1', 'ngon2', 'ngon3'):
                 h = {'cai': .35, 'ngon1': .85, 'ngon2': 1., 'ngon3': 1.15}[n]
                 for m, c, x in ((n, a * .45 * h, b * h), (n + 'b', a * .75 * h, 0)):

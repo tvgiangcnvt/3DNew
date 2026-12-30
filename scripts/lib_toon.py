@@ -113,6 +113,18 @@ def toon(name, col=None, img=None, kind='room', shade='#A78DD2', base=None, alph
         finish(q, q.mix(q.m('MULTIPLY', s, lit), col2, warm))    # cho bi vat che thi nang khong de mat bong
     return m
 
+def vien_cham(m, cao=.022, dai=.0085, gioi_han=.2, col='#0D0626'):
+    """Ve them net vien quanh vat dang om lay thanh tron (truc z cua vat): vien thuong bi thanh che mat o cho cham.
+    Tu diem tren go nhich ve phia may quay, ban tia ngan (dai = nua do day vien) doc thanh: cham ngon tay hay lop vien cua no thi to muc."""
+    q = NT(m.node_tree); em = next(n for n in m.node_tree.nodes if n.type == 'EMISSION'); cu = em.inputs[0].links[0].from_socket
+    g = q.n('NewGeometry'); P = q.v('ADD', g.outputs['Position'], q.scale(g.outputs['Incoming'], cao)).outputs[0]; k = None
+    for z in (1, -1):
+        d = q.n('VectorTransform', {0: (0, 0, z)}, vector_type='VECTOR', convert_from='OBJECT', convert_to='WORLD').outputs[0]; d = q.v('NORMALIZE', d).outputs[0]
+        r = q.n('Raycast', {'Position': P, 'Direction': d, 'Length': dai}); t = r.outputs['Is Hit']
+        k = t if k is None else q.m('MAXIMUM', k, t)
+    z = q.n('SeparateXYZ', {0: q.n('TexCoord').outputs['Object']}).outputs[2]; k = q.m('MULTIPLY', k, q.m('LESS_THAN', q.m('ABSOLUTE', z), gioi_han))
+    m.node_tree.links.new(q.mix(k, cu, (*rgb(col), 1)), em.inputs[0])
+
 def wood(name, a, b, axis=0, k=9):
     """Van go ve tay: soc mem keo dai theo truc cho truoc."""
     def base(q):

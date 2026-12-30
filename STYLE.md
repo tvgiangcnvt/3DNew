@@ -93,7 +93,7 @@ Máy ngang ngực hoặc mắt, hơi lệch góc để thấy chiều sâu phòn
 - Đổi nét mặt luôn đi qua một cái chớp mắt 2 đến 3 khung. Mặt đổi trước, thân đổi theo sau 1 đến 2 khung.
 - Hạ tay từ trên xuống hông: đưa khuỷu ra ngoài trước, không để cẳng tay xuyên áo.
 - Tay chuyển động kiểu lò xo (`LoXo` trong `scripts/dien.py`): khởi động từ từ, vượt đà nhẹ rồi dừng. Vai đi trước, rồi cẳng tay, bàn tay, cuối cùng là ngón tay.
-- Ngón tay không bao giờ đứng cứng: mỗi ngón có 2 khớp, bị kéo trễ ngược chiều bàn tay (`ngon_tre`). Dáng ngón có sẵn trong `NGON`: tha (thả lỏng), xoe, vay, khum, chi (chỉ tay), nam (nắm).
+- Ngón tay giống người thật: giữ dáng ổn định, chỉ trễ rất nhẹ theo bàn tay (`ngon_tre`), không rung, không đung đưa. Khi vẫy, góc ngón dao động không quá 10 độ. Người dùng đã chê bản ngón quá dẻo. Dáng ngón có sẵn trong `NGON`: tha (thả lỏng), xoe, vay, khum, chi (chỉ tay), nam (nắm).
 - Kiểm tra trước khi render thật: `phim_02_noi.py -- do`. Đầu ngón tay đi không quá 0,20 mỗi khung, thay đổi tốc độ không quá 0,07. Bàn tay không chạm vào tai hay mặt.
 - Mẫu làm sẵn: `scripts/dien.py` (hàm dùng chung), `scripts/phim_01_vay_tay.py` (kịch bản), `scripts/ghep_phim_01.py` (tiếng và ghép MP4).
 - Máy quay đứng yên: render nền một lần, mỗi khung chỉ render vùng nhân vật; tiến máy nhẹ bằng cách thu phóng khung 1600x900 về 1280x720.
@@ -105,3 +105,10 @@ Máy ngang ngực hoặc mắt, hơi lệch góc để thấy chiều sâu phòn
 - Khi nói, mắt và lông mày giữ cảm xúc, chỉ miệng đổi theo lời (`dat_mat_noi` trong `scripts/dien.py`). Đầu gật nhẹ theo độ to của giọng.
 - Mỗi câu ngắn đi với một động tác riêng, đổi động tác ở quãng nghỉ trước câu. Cảnh nói quay từ hông trở lên, tay không che miệng.
 - Nhạc nền tự nhỏ xuống khi Tigi nói. Mẫu: `scripts/phim_02_noi.py`, `scripts/ghep_phim_02.py`.
+
+## 13. Cầm nắm đồ vật
+- Thứ tự: nhìn vật, mở tay (`sap`), luồn tay tới sau vật, dừng, khép ngón (`cam`), rồi mới nhấc. Vật chỉ dính vào tay từ khung ngón đã khép.
+- Lúc nắm phải có một cảnh cận bàn tay, khoảng 1 giây.
+- Vật cầm phải dùng `diem_cam` để đặt đúng lòng bàn tay, và `vien_cham` để có nét viền quanh ngón tay chỗ chạm.
+- Vật cầm không che mặt Tigi, không xuyên qua người hay đồ khác.
+- Mẫu: `scripts/phim_03_nam_que.py`, `scripts/ghep_phim_03.py`.
